@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import './App.css'
-import { Send, Upload, FileText, Play, Pause, CheckCircle, Clock, AlertCircle, User, ChevronDown, Settings, Bot, BarChart3, Palette, Terminal, FileCode, Activity } from 'lucide-react'
+import { Send, Upload, FileText, Play, Pause, CheckCircle, Clock, AlertCircle, User, ChevronDown, Settings, Bot, BarChart3, Palette, Terminal, FileCode, Activity, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
@@ -120,13 +120,13 @@ function App() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'running':
-        return <Activity className="w-4 h-4 text-blue-500 animate-pulse" />
+        return <Activity className="w-4 h-4 text-amber-600 animate-pulse" />
       case 'completed':
-        return <CheckCircle className="w-4 h-4 text-green-500" />
+        return <CheckCircle className="w-4 h-4 text-emerald-600" />
       case 'pending':
-        return <Clock className="w-4 h-4 text-gray-400" />
+        return <Clock className="w-4 h-4 text-stone-400" />
       case 'error':
-        return <AlertCircle className="w-4 h-4 text-red-500" />
+        return <AlertCircle className="w-4 h-4 text-red-600" />
       default:
         return null
     }
@@ -135,46 +135,48 @@ function App() {
   const getLogIcon = (type: string) => {
     switch (type) {
       case 'success':
-        return <CheckCircle className="w-3 h-3 text-green-500" />
+        return <CheckCircle className="w-3 h-3 text-emerald-600" />
       case 'error':
-        return <AlertCircle className="w-3 h-3 text-red-500" />
+        return <AlertCircle className="w-3 h-3 text-red-600" />
       case 'warning':
-        return <AlertCircle className="w-3 h-3 text-yellow-500" />
+        return <AlertCircle className="w-3 h-3 text-amber-600" />
       default:
-        return <Terminal className="w-3 h-3 text-blue-500" />
+        return <Terminal className="w-3 h-3 text-stone-500" />
     }
   }
 
   return (
-    <div className="h-screen flex flex-col bg-slate-950">
-      {/* Top Navigation Bar */}
-      <header className="h-16 border-b border-slate-800 bg-slate-900 flex items-center justify-between px-6">
+    <div className="h-screen flex flex-col bg-[#faf9f7]">
+      {/* Top Navigation Bar - Claude Style */}
+      <header className="h-16 border-b border-stone-200 bg-white flex items-center justify-between px-6 shadow-sm">
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-              <Bot className="w-5 h-5 text-white" />
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-md">
+              <Sparkles className="w-5 h-5 text-white" />
             </div>
-            <h1 className="text-lg font-semibold text-white">数字员工平台</h1>
+            <h1 className="text-lg font-semibold text-stone-800 tracking-tight">数字员工平台</h1>
           </div>
         </div>
         
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-5">
           <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-400">模型:</span>
-            <Button variant="outline" size="sm" className="bg-slate-800 border-slate-700 text-white hover:bg-slate-700">
+            <span className="text-sm text-stone-500">模型:</span>
+            <Button variant="outline" size="sm" className="bg-white border-stone-200 text-stone-700 hover:bg-stone-50 hover:border-stone-300 rounded-lg font-medium">
               {currentModel}
-              <ChevronDown className="w-4 h-4 ml-1" />
+              <ChevronDown className="w-4 h-4 ml-1 text-stone-400" />
             </Button>
           </div>
           
           <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-400">运行模式:</span>
-            <div className="flex bg-slate-800 rounded-lg p-1">
+            <span className="text-sm text-stone-500">运行模式:</span>
+            <div className="flex bg-stone-100 rounded-lg p-1">
               <Button
                 size="sm"
                 variant={runMode === 'auto' ? 'default' : 'ghost'}
                 onClick={() => setRunMode('auto')}
-                className={runMode === 'auto' ? 'bg-purple-600 hover:bg-purple-700' : 'text-gray-400 hover:text-white hover:bg-slate-700'}
+                className={runMode === 'auto' 
+                  ? 'bg-stone-900 hover:bg-stone-800 text-white rounded-md shadow-sm' 
+                  : 'text-stone-500 hover:text-stone-700 hover:bg-stone-200 rounded-md'}
               >
                 <Play className="w-3 h-3 mr-1" />
                 自动
@@ -183,7 +185,9 @@ function App() {
                 size="sm"
                 variant={runMode === 'manual' ? 'default' : 'ghost'}
                 onClick={() => setRunMode('manual')}
-                className={runMode === 'manual' ? 'bg-purple-600 hover:bg-purple-700' : 'text-gray-400 hover:text-white hover:bg-slate-700'}
+                className={runMode === 'manual' 
+                  ? 'bg-stone-900 hover:bg-stone-800 text-white rounded-md shadow-sm' 
+                  : 'text-stone-500 hover:text-stone-700 hover:bg-stone-200 rounded-md'}
               >
                 <Pause className="w-3 h-3 mr-1" />
                 手动
@@ -191,13 +195,13 @@ function App() {
             </div>
           </div>
           
-          <div className="flex items-center gap-2">
-            <Avatar className="w-8 h-8">
-              <AvatarFallback className="bg-purple-600">
+          <div className="flex items-center gap-3 pl-3 border-l border-stone-200">
+            <Avatar className="w-8 h-8 ring-2 ring-stone-100">
+              <AvatarFallback className="bg-gradient-to-br from-stone-700 to-stone-900 text-white">
                 <User className="w-4 h-4" />
               </AvatarFallback>
             </Avatar>
-            <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white">
+            <Button variant="ghost" size="icon" className="text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-lg">
               <Settings className="w-5 h-5" />
             </Button>
           </div>
@@ -207,30 +211,40 @@ function App() {
       {/* Main Content Area */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar - Digital Employees */}
-        <div className="w-64 border-r border-slate-800 bg-slate-900 overflow-y-auto">
+        <div className="w-64 border-r border-stone-200 bg-white overflow-y-auto">
           <div className="p-4">
-            <h2 className="text-sm font-semibold text-gray-400 mb-3">数字员工列表</h2>
+            <h2 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">数字员工列表</h2>
             <div className="space-y-2">
               {employees.map((employee) => (
                 <button
                   key={employee.id}
                   onClick={() => setSelectedEmployee(employee.id)}
-                  className={`w-full p-3 rounded-lg flex items-center gap-3 transition-colors ${
+                  className={`w-full p-3 rounded-xl flex items-center gap-3 transition-all duration-200 ${
                     selectedEmployee === employee.id
-                      ? 'bg-purple-600 text-white'
-                      : 'bg-slate-800 text-gray-300 hover:bg-slate-700'
+                      ? 'bg-stone-900 text-white shadow-lg shadow-stone-900/20'
+                      : 'bg-stone-50 text-stone-700 hover:bg-stone-100 border border-stone-100'
                   }`}
                 >
-                  <div className={`${selectedEmployee === employee.id ? 'text-white' : 'text-purple-400'}`}>
-                    {employee.icon}
+                  <div className={`p-2 rounded-lg ${
+                    selectedEmployee === employee.id 
+                      ? 'bg-white/20' 
+                      : 'bg-white shadow-sm'
+                  }`}>
+                    <div className={selectedEmployee === employee.id ? 'text-white' : 'text-amber-600'}>
+                      {employee.icon}
+                    </div>
                   </div>
                   <div className="flex-1 text-left">
                     <div className="font-medium text-sm">{employee.name}</div>
-                    <div className="text-xs opacity-75">{employee.role}</div>
+                    <div className={`text-xs ${selectedEmployee === employee.id ? 'text-stone-300' : 'text-stone-500'}`}>
+                      {employee.role}
+                    </div>
                   </div>
-                  <div className={`w-2 h-2 rounded-full ${
-                    employee.status === 'online' ? 'bg-green-500' :
-                    employee.status === 'busy' ? 'bg-yellow-500' : 'bg-gray-500'
+                  <div className={`w-2.5 h-2.5 rounded-full ring-2 ${
+                    selectedEmployee === employee.id ? 'ring-white/30' : 'ring-white'
+                  } ${
+                    employee.status === 'online' ? 'bg-emerald-500' :
+                    employee.status === 'busy' ? 'bg-amber-500' : 'bg-stone-300'
                   }`} />
                 </button>
               ))}
@@ -238,32 +252,39 @@ function App() {
           </div>
         </div>
 
-        {/* Main Area - Chat + Execution Progress */}
-        <div className="flex-1 flex flex-col bg-slate-950">
-          <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        {/* Main Area - Chat */}
+        <div className="flex-1 flex flex-col bg-[#faf9f7]">
+          <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {messages.map((message) => (
-              <div key={message.id} className={`flex gap-3 ${message.sender === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
-                <Avatar className="w-8 h-8 flex-shrink-0">
-                  <AvatarFallback className={message.sender === 'user' ? 'bg-blue-600' : 'bg-purple-600'}>
-                    {message.sender === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+              <div key={message.id} className={`flex gap-4 ${message.sender === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
+                <Avatar className={`w-9 h-9 flex-shrink-0 ring-2 ${
+                  message.sender === 'user' ? 'ring-stone-200' : 'ring-amber-100'
+                }`}>
+                  <AvatarFallback className={message.sender === 'user' 
+                    ? 'bg-stone-700 text-white' 
+                    : 'bg-gradient-to-br from-amber-500 to-orange-600 text-white'
+                  }>
+                    {message.sender === 'user' ? <User className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
                   </AvatarFallback>
                 </Avatar>
                 <div className={`flex-1 max-w-2xl ${message.sender === 'user' ? 'text-right' : 'text-left'}`}>
-                  <div className={`inline-block px-4 py-3 rounded-lg ${
-                    message.sender === 'user' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-white'
+                  <div className={`inline-block px-5 py-3.5 rounded-2xl shadow-sm ${
+                    message.sender === 'user' 
+                      ? 'bg-stone-900 text-white' 
+                      : 'bg-white text-stone-700 border border-stone-100'
                   }`}>
-                    {message.text}
+                    <p className="text-[15px] leading-relaxed">{message.text}</p>
                   </div>
                   {message.progress !== undefined && (
-                    <div className="mt-2 inline-block w-full max-w-md">
-                      <div className="flex items-center justify-between text-xs text-gray-400 mb-1">
-                        <span>执行进度</span>
-                        <span>{message.progress}%</span>
+                    <div className="mt-3 inline-block w-full max-w-md bg-white rounded-xl p-3 border border-stone-100 shadow-sm">
+                      <div className="flex items-center justify-between text-xs text-stone-500 mb-2">
+                        <span className="font-medium">执行进度</span>
+                        <span className="font-semibold text-stone-700">{message.progress}%</span>
                       </div>
-                      <Progress value={message.progress} className="h-2" />
+                      <Progress value={message.progress} className="h-2 bg-stone-100" />
                     </div>
                   )}
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-stone-400 mt-2 font-medium">
                     {message.timestamp.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>
@@ -272,91 +293,102 @@ function App() {
           </div>
 
           {/* Bottom Input Bar */}
-          <div className="border-t border-slate-800 bg-slate-900 p-4">
-            <div className="flex gap-2 mb-2">
-              <Button variant="outline" size="sm" className="bg-slate-800 border-slate-700 text-gray-300 hover:bg-slate-700">
-                <FileText className="w-4 h-4 mr-1" />
-                命令模板
-              </Button>
-              <Button variant="outline" size="sm" className="bg-slate-800 border-slate-700 text-gray-300 hover:bg-slate-700">
-                <Upload className="w-4 h-4 mr-1" />
-                上传文件
-              </Button>
-            </div>
-            <div className="flex gap-2">
-              <Input
-                value={inputMessage}
-                onChange={(e) => setInputMessage(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder="输入自然语言指令..."
-                className="flex-1 bg-slate-800 border-slate-700 text-white placeholder:text-gray-500"
-              />
-              <Button onClick={handleSendMessage} className="bg-purple-600 hover:bg-purple-700">
-                <Send className="w-4 h-4" />
-              </Button>
+          <div className="border-t border-stone-200 bg-white p-4 shadow-lg shadow-stone-900/5">
+            <div className="max-w-4xl mx-auto">
+              <div className="flex gap-2 mb-3">
+                <Button variant="outline" size="sm" className="bg-stone-50 border-stone-200 text-stone-600 hover:bg-stone-100 hover:border-stone-300 rounded-lg">
+                  <FileText className="w-4 h-4 mr-1.5" />
+                  命令模板
+                </Button>
+                <Button variant="outline" size="sm" className="bg-stone-50 border-stone-200 text-stone-600 hover:bg-stone-100 hover:border-stone-300 rounded-lg">
+                  <Upload className="w-4 h-4 mr-1.5" />
+                  上传文件
+                </Button>
+              </div>
+              <div className="flex gap-3">
+                <Input
+                  value={inputMessage}
+                  onChange={(e) => setInputMessage(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  placeholder="输入自然语言指令..."
+                  className="flex-1 bg-stone-50 border-stone-200 text-stone-800 placeholder:text-stone-400 rounded-xl h-12 px-4 focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
+                />
+                <Button 
+                  onClick={handleSendMessage} 
+                  className="bg-stone-900 hover:bg-stone-800 text-white rounded-xl h-12 px-5 shadow-lg shadow-stone-900/20 transition-all hover:shadow-xl hover:shadow-stone-900/30"
+                >
+                  <Send className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Right Sidebar - Task Status, Logs, API Calls */}
-        <div className="w-80 border-l border-slate-800 bg-slate-900 overflow-y-auto">
+        <div className="w-80 border-l border-stone-200 bg-white overflow-y-auto">
           <Tabs defaultValue="tasks" className="h-full flex flex-col">
-            <TabsList className="grid w-full grid-cols-3 bg-slate-800 m-2">
-              <TabsTrigger value="tasks" className="text-xs">任务</TabsTrigger>
-              <TabsTrigger value="logs" className="text-xs">日志</TabsTrigger>
-              <TabsTrigger value="api" className="text-xs">API</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-3 bg-stone-100 m-3 rounded-lg p-1">
+              <TabsTrigger value="tasks" className="text-xs font-medium rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm">任务</TabsTrigger>
+              <TabsTrigger value="logs" className="text-xs font-medium rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm">日志</TabsTrigger>
+              <TabsTrigger value="api" className="text-xs font-medium rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm">API</TabsTrigger>
             </TabsList>
             
             <TabsContent value="tasks" className="flex-1 overflow-y-auto p-4 space-y-3">
-              <h3 className="text-sm font-semibold text-gray-400 mb-3">当前任务状态</h3>
+              <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">当前任务状态</h3>
               {currentTasks.map((task) => (
-                <Card key={task.id} className="bg-slate-800 border-slate-700">
-                  <CardContent className="p-3">
-                    <div className="flex items-start justify-between mb-2">
-                      <div className="flex items-center gap-2">
+                <Card key={task.id} className="bg-stone-50 border-stone-100 shadow-sm hover:shadow-md transition-shadow">
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-center gap-2.5">
                         {getStatusIcon(task.status)}
-                        <span className="text-sm text-white">{task.name}</span>
+                        <span className="text-sm font-medium text-stone-700">{task.name}</span>
                       </div>
                     </div>
                     {task.progress > 0 && (
                       <div>
-                        <div className="flex justify-between text-xs text-gray-400 mb-1">
-                          <span>{task.status === 'completed' ? '已完成' : task.status === 'running' ? '进行中' : '等待中'}</span>
-                          <span>{task.progress}%</span>
+                        <div className="flex justify-between text-xs mb-2">
+                          <span className="text-stone-500">
+                            {task.status === 'completed' ? '已完成' : task.status === 'running' ? '进行中' : '等待中'}
+                          </span>
+                          <span className="font-semibold text-stone-700">{task.progress}%</span>
                         </div>
-                        <Progress value={task.progress} className="h-1" />
+                        <Progress value={task.progress} className="h-1.5 bg-stone-200" />
                       </div>
                     )}
                   </CardContent>
                 </Card>
               ))}
               
-              <div className="mt-4">
-                <h3 className="text-sm font-semibold text-gray-400 mb-3">执行结果文件</h3>
+              <div className="mt-6">
+                <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">执行结果文件</h3>
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 p-2 bg-slate-800 rounded-lg hover:bg-slate-700 cursor-pointer">
-                    <FileCode className="w-4 h-4 text-blue-400" />
-                    <span className="text-sm text-white flex-1">api_docs.md</span>
-                    <span className="text-xs text-gray-500">2.3 KB</span>
+                  <div className="flex items-center gap-3 p-3 bg-stone-50 rounded-xl hover:bg-stone-100 cursor-pointer transition-colors border border-stone-100">
+                    <div className="p-2 bg-blue-50 rounded-lg">
+                      <FileCode className="w-4 h-4 text-blue-600" />
+                    </div>
+                    <span className="text-sm font-medium text-stone-700 flex-1">api_docs.md</span>
+                    <span className="text-xs text-stone-400 font-medium">2.3 KB</span>
                   </div>
-                  <div className="flex items-center gap-2 p-2 bg-slate-800 rounded-lg hover:bg-slate-700 cursor-pointer">
-                    <FileCode className="w-4 h-4 text-green-400" />
-                    <span className="text-sm text-white flex-1">analysis.json</span>
-                    <span className="text-xs text-gray-500">15.7 KB</span>
+                  <div className="flex items-center gap-3 p-3 bg-stone-50 rounded-xl hover:bg-stone-100 cursor-pointer transition-colors border border-stone-100">
+                    <div className="p-2 bg-emerald-50 rounded-lg">
+                      <FileCode className="w-4 h-4 text-emerald-600" />
+                    </div>
+                    <span className="text-sm font-medium text-stone-700 flex-1">analysis.json</span>
+                    <span className="text-xs text-stone-400 font-medium">15.7 KB</span>
                   </div>
                 </div>
               </div>
             </TabsContent>
             
             <TabsContent value="logs" className="flex-1 overflow-y-auto p-4">
-              <h3 className="text-sm font-semibold text-gray-400 mb-3">执行日志</h3>
+              <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">执行日志</h3>
               <div className="space-y-2">
                 {logs.map((log) => (
-                  <div key={log.id} className="flex items-start gap-2 p-2 bg-slate-800 rounded text-xs">
-                    {getLogIcon(log.type)}
+                  <div key={log.id} className="flex items-start gap-3 p-3 bg-stone-50 rounded-xl text-xs border border-stone-100">
+                    <div className="mt-0.5">{getLogIcon(log.type)}</div>
                     <div className="flex-1">
-                      <div className="text-white">{log.message}</div>
-                      <div className="text-gray-500 mt-1">
+                      <div className="text-stone-700 font-medium">{log.message}</div>
+                      <div className="text-stone-400 mt-1">
                         {log.timestamp.toLocaleTimeString('zh-CN')}
                       </div>
                     </div>
@@ -366,23 +398,23 @@ function App() {
             </TabsContent>
             
             <TabsContent value="api" className="flex-1 overflow-y-auto p-4">
-              <h3 className="text-sm font-semibold text-gray-400 mb-3">API 调用历史</h3>
+              <h3 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">API 调用历史</h3>
               <div className="space-y-2">
                 {apiCalls.map((call) => (
-                  <Card key={call.id} className="bg-slate-800 border-slate-700">
-                    <CardContent className="p-3">
-                      <div className="flex items-center justify-between mb-1">
-                        <Badge variant="outline" className={`text-xs ${
-                          call.status === 200 ? 'border-green-500 text-green-400' : 'border-yellow-500 text-yellow-400'
+                  <Card key={call.id} className="bg-stone-50 border-stone-100 shadow-sm">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <Badge variant="outline" className={`text-xs font-semibold rounded-md ${
+                          call.status === 200 ? 'border-emerald-300 text-emerald-700 bg-emerald-50' : 'border-amber-300 text-amber-700 bg-amber-50'
                         }`}>
                           {call.method}
                         </Badge>
-                        <Badge variant="outline" className="text-xs border-blue-500 text-blue-400">
+                        <Badge variant="outline" className="text-xs font-semibold border-stone-300 text-stone-600 bg-white rounded-md">
                           {call.status}
                         </Badge>
                       </div>
-                      <div className="text-sm text-white font-mono">{call.endpoint}</div>
-                      <div className="text-xs text-gray-500 mt-1">
+                      <div className="text-sm text-stone-700 font-mono bg-white px-2 py-1 rounded border border-stone-100">{call.endpoint}</div>
+                      <div className="text-xs text-stone-400 mt-2 font-medium">
                         {call.timestamp.toLocaleTimeString('zh-CN')}
                       </div>
                     </CardContent>
