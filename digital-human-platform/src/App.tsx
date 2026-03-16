@@ -1,400 +1,176 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import './App.css'
-import { Send, Upload, FileText, Play, Pause, CheckCircle, Clock, AlertCircle, User, ChevronDown, Settings, Bot, BarChart3, Palette, Terminal, FileCode, Activity } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Card, CardContent } from '@/components/ui/card'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/progress'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-
-interface Message {
-  id: number
-  text: string
-  sender: 'user' | 'ai'
-  timestamp: Date
-  progress?: number
-}
-
-interface Employee {
-  id: string
-  name: string
-  role: string
-  icon: React.ReactNode
-  status: 'online' | 'busy' | 'offline'
-}
-
-interface Task {
-  id: number
-  name: string
-  status: 'running' | 'completed' | 'pending' | 'error'
-  progress: number
-}
-
-interface LogEntry {
-  id: number
-  timestamp: Date
-  type: 'info' | 'success' | 'error' | 'warning'
-  message: string
-}
-
-interface ApiCall {
-  id: number
-  endpoint: string
-  method: string
-  status: number
-  timestamp: Date
-}
+import { Header } from '@/components/layout/Header'
+import { EmployeeSidebar } from '@/components/layout/EmployeeSidebar'
+import { ChatArea } from '@/components/layout/ChatArea'
+import { MonitorPanel } from '@/components/layout/MonitorPanel'
+import { DashboardView } from '@/components/dashboard/DashboardView'
+import { employees } from '@/data/employees'
+import { initialTasks, initialLogs, initialApiCalls, dashboardStats, weeklyActivityData, employeePerformanceData } from '@/data/mockData'
+import type { Message, ViewMode } from '@/types'
 
 function App() {
   const [selectedEmployee, setSelectedEmployee] = useState('devin')
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 1,
-      text: '你好！我是 Devin，你的 AI 软件工程师。我可以帮你编写代码、调试问题、部署应用等。请告诉我你需要什么帮助？',
-      sender: 'ai',
-      timestamp: new Date()
-    }
-  ])
-  const [inputMessage, setInputMessage] = useState('')
+  const [viewMode, setViewMode] = useState<ViewMode>('chat')
   const [runMode, setRunMode] = useState<'auto' | 'manual'>('auto')
   const [currentModel] = useState('GPT-4')
 
-  const employees: Employee[] = [
-    { id: 'devin', name: 'Devin', role: 'AI 软件工程师', icon: <Bot className="w-5 h-5" />, status: 'online' },
-    { id: 'analyst', name: 'Analyst', role: '数据分析师', icon: <BarChart3 className="w-5 h-5" />, status: 'online' },
-    { id: 'designer', name: 'Designer', role: 'UI/UX 设计师', icon: <Palette className="w-5 h-5" />, status: 'offline' }
-  ]
+  const currentEmployee = employees.find(e => e.id === selectedEmployee)
 
-  const [currentTasks] = useState<Task[]>([
-    { id: 1, name: '分析代码库结构', status: 'completed', progress: 100 },
-    { id: 2, name: '生成 API 文档', status: 'running', progress: 65 },
-    { id: 3, name: '优化数据库查询', status: 'pending', progress: 0 }
-  ])
-
-  const [logs] = useState<LogEntry[]>([
-    { id: 1, timestamp: new Date(), type: 'info', message: '开始执行任务...' },
-    { id: 2, timestamp: new Date(), type: 'success', message: '成功连接到数据库' },
-    { id: 3, timestamp: new Date(), type: 'warning', message: '检测到潜在的性能问题' },
-    { id: 4, timestamp: new Date(), type: 'info', message: '正在生成文档...' }
-  ])
-
-  const [apiCalls] = useState<ApiCall[]>([
-    { id: 1, endpoint: '/api/analyze', method: 'POST', status: 200, timestamp: new Date() },
-    { id: 2, endpoint: '/api/generate', method: 'POST', status: 200, timestamp: new Date() },
-    { id: 3, endpoint: '/api/optimize', method: 'GET', status: 202, timestamp: new Date() }
-  ])
-
-  const handleSendMessage = () => {
-    if (inputMessage.trim()) {
-      const newMessage: Message = {
-        id: messages.length + 1,
-        text: inputMessage,
-        sender: 'user',
-        timestamp: new Date()
-      }
-      setMessages([...messages, newMessage])
-      setInputMessage('')
-
-      setTimeout(() => {
-        const aiResponse: Message = {
-          id: messages.length + 2,
-          text: '我已经收到你的指令。正在分析需求并开始执行任务...',
+  const [messagesMap, setMessagesMap] = useState<Record<string, Message[]>>(() => {
+    const map: Record<string, Message[]> = {}
+    for (const emp of employees) {
+      map[emp.id] = [
+        {
+          id: 1,
+          text: emp.welcomeMessage,
           sender: 'ai',
           timestamp: new Date(),
-          progress: 0
         }
-        setMessages(prev => [...prev, aiResponse])
-      }, 500)
+      ]
     }
-  }
+    return map
+  })
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      handleSendMessage()
-    }
-  }
+  const currentMessages = messagesMap[selectedEmployee] ?? []
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'running':
-        return <Activity className="w-4 h-4 text-blue-500 animate-pulse" />
-      case 'completed':
-        return <CheckCircle className="w-4 h-4 text-green-500" />
-      case 'pending':
-        return <Clock className="w-4 h-4 text-gray-400" />
-      case 'error':
-        return <AlertCircle className="w-4 h-4 text-red-500" />
-      default:
-        return null
-    }
-  }
+  const handleSendMessage = useCallback((text: string) => {
+    const employeeId = selectedEmployee
+    const emp = employees.find(e => e.id === employeeId)
 
-  const getLogIcon = (type: string) => {
-    switch (type) {
-      case 'success':
-        return <CheckCircle className="w-3 h-3 text-green-500" />
-      case 'error':
-        return <AlertCircle className="w-3 h-3 text-red-500" />
-      case 'warning':
-        return <AlertCircle className="w-3 h-3 text-yellow-500" />
-      default:
-        return <Terminal className="w-3 h-3 text-blue-500" />
-    }
-  }
+    setMessagesMap(prev => {
+      const prevMessages = prev[employeeId] ?? []
+      const newMessage: Message = {
+        id: prevMessages.length + 1,
+        text,
+        sender: 'user',
+        timestamp: new Date(),
+      }
+      return { ...prev, [employeeId]: [...prevMessages, newMessage] }
+    })
+
+    // Simulate typing indicator
+    setTimeout(() => {
+      setMessagesMap(prev => {
+        const prevMessages = prev[employeeId] ?? []
+        return {
+          ...prev,
+          [employeeId]: [...prevMessages, { id: prevMessages.length + 1, text: '', sender: 'ai', timestamp: new Date(), isTyping: true }]
+        }
+      })
+    }, 300)
+
+    // Simulate AI response
+    setTimeout(() => {
+      setMessagesMap(prev => {
+        const prevMessages = (prev[employeeId] ?? []).filter(m => !m.isTyping)
+        const response = getAiResponse(emp?.id ?? 'devin', text)
+        const aiResponse: Message = {
+          id: prevMessages.length + 1,
+          text: response,
+          sender: 'ai',
+          timestamp: new Date(),
+          progress: Math.floor(Math.random() * 60) + 20,
+        }
+        return { ...prev, [employeeId]: [...prevMessages, aiResponse] }
+      })
+    }, 1500)
+  }, [selectedEmployee])
+
+  const handleSelectEmployee = useCallback((id: string) => {
+    setSelectedEmployee(id)
+    setViewMode('chat')
+  }, [])
 
   return (
-    <div className="h-screen flex flex-col bg-slate-950">
-      {/* Top Navigation Bar */}
-      <header className="h-16 border-b border-slate-800 bg-slate-900 flex items-center justify-between px-6">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-              <Bot className="w-5 h-5 text-white" />
-            </div>
-            <h1 className="text-lg font-semibold text-white">数字员工平台</h1>
-          </div>
-        </div>
-        
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-400">模型:</span>
-            <Button variant="outline" size="sm" className="bg-slate-800 border-slate-700 text-white hover:bg-slate-700">
-              {currentModel}
-              <ChevronDown className="w-4 h-4 ml-1" />
-            </Button>
-          </div>
-          
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-400">运行模式:</span>
-            <div className="flex bg-slate-800 rounded-lg p-1">
-              <Button
-                size="sm"
-                variant={runMode === 'auto' ? 'default' : 'ghost'}
-                onClick={() => setRunMode('auto')}
-                className={runMode === 'auto' ? 'bg-purple-600 hover:bg-purple-700' : 'text-gray-400 hover:text-white hover:bg-slate-700'}
-              >
-                <Play className="w-3 h-3 mr-1" />
-                自动
-              </Button>
-              <Button
-                size="sm"
-                variant={runMode === 'manual' ? 'default' : 'ghost'}
-                onClick={() => setRunMode('manual')}
-                className={runMode === 'manual' ? 'bg-purple-600 hover:bg-purple-700' : 'text-gray-400 hover:text-white hover:bg-slate-700'}
-              >
-                <Pause className="w-3 h-3 mr-1" />
-                手动
-              </Button>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-2">
-            <Avatar className="w-8 h-8">
-              <AvatarFallback className="bg-purple-600">
-                <User className="w-4 h-4" />
-              </AvatarFallback>
-            </Avatar>
-            <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white">
-              <Settings className="w-5 h-5" />
-            </Button>
-          </div>
-        </div>
-      </header>
+    <div className="h-screen flex flex-col bg-slate-950 overflow-hidden">
+      <Header
+        currentModel={currentModel}
+        runMode={runMode}
+        viewMode={viewMode}
+        onRunModeChange={setRunMode}
+        onViewModeChange={setViewMode}
+      />
 
-      {/* Main Content Area */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar - Digital Employees */}
-        <div className="w-64 border-r border-slate-800 bg-slate-900 overflow-y-auto">
-          <div className="p-4">
-            <h2 className="text-sm font-semibold text-gray-400 mb-3">数字员工列表</h2>
-            <div className="space-y-2">
-              {employees.map((employee) => (
-                <button
-                  key={employee.id}
-                  onClick={() => setSelectedEmployee(employee.id)}
-                  className={`w-full p-3 rounded-lg flex items-center gap-3 transition-colors ${
-                    selectedEmployee === employee.id
-                      ? 'bg-purple-600 text-white'
-                      : 'bg-slate-800 text-gray-300 hover:bg-slate-700'
-                  }`}
-                >
-                  <div className={`${selectedEmployee === employee.id ? 'text-white' : 'text-purple-400'}`}>
-                    {employee.icon}
-                  </div>
-                  <div className="flex-1 text-left">
-                    <div className="font-medium text-sm">{employee.name}</div>
-                    <div className="text-xs opacity-75">{employee.role}</div>
-                  </div>
-                  <div className={`w-2 h-2 rounded-full ${
-                    employee.status === 'online' ? 'bg-green-500' :
-                    employee.status === 'busy' ? 'bg-yellow-500' : 'bg-gray-500'
-                  }`} />
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+        <EmployeeSidebar
+          employees={employees}
+          selectedEmployee={selectedEmployee}
+          onSelectEmployee={handleSelectEmployee}
+        />
 
-        {/* Main Area - Chat + Execution Progress */}
-        <div className="flex-1 flex flex-col bg-slate-950">
-          <div className="flex-1 overflow-y-auto p-6 space-y-4">
-            {messages.map((message) => (
-              <div key={message.id} className={`flex gap-3 ${message.sender === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
-                <Avatar className="w-8 h-8 flex-shrink-0">
-                  <AvatarFallback className={message.sender === 'user' ? 'bg-blue-600' : 'bg-purple-600'}>
-                    {message.sender === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
-                  </AvatarFallback>
-                </Avatar>
-                <div className={`flex-1 max-w-2xl ${message.sender === 'user' ? 'text-right' : 'text-left'}`}>
-                  <div className={`inline-block px-4 py-3 rounded-lg ${
-                    message.sender === 'user' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-white'
-                  }`}>
-                    {message.text}
-                  </div>
-                  {message.progress !== undefined && (
-                    <div className="mt-2 inline-block w-full max-w-md">
-                      <div className="flex items-center justify-between text-xs text-gray-400 mb-1">
-                        <span>执行进度</span>
-                        <span>{message.progress}%</span>
-                      </div>
-                      <Progress value={message.progress} className="h-2" />
-                    </div>
-                  )}
-                  <p className="text-xs text-gray-500 mt-1">
-                    {message.timestamp.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Bottom Input Bar */}
-          <div className="border-t border-slate-800 bg-slate-900 p-4">
-            <div className="flex gap-2 mb-2">
-              <Button variant="outline" size="sm" className="bg-slate-800 border-slate-700 text-gray-300 hover:bg-slate-700">
-                <FileText className="w-4 h-4 mr-1" />
-                命令模板
-              </Button>
-              <Button variant="outline" size="sm" className="bg-slate-800 border-slate-700 text-gray-300 hover:bg-slate-700">
-                <Upload className="w-4 h-4 mr-1" />
-                上传文件
-              </Button>
-            </div>
-            <div className="flex gap-2">
-              <Input
-                value={inputMessage}
-                onChange={(e) => setInputMessage(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder="输入自然语言指令..."
-                className="flex-1 bg-slate-800 border-slate-700 text-white placeholder:text-gray-500"
-              />
-              <Button onClick={handleSendMessage} className="bg-purple-600 hover:bg-purple-700">
-                <Send className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Sidebar - Task Status, Logs, API Calls */}
-        <div className="w-80 border-l border-slate-800 bg-slate-900 overflow-y-auto">
-          <Tabs defaultValue="tasks" className="h-full flex flex-col">
-            <TabsList className="grid w-full grid-cols-3 bg-slate-800 m-2">
-              <TabsTrigger value="tasks" className="text-xs">任务</TabsTrigger>
-              <TabsTrigger value="logs" className="text-xs">日志</TabsTrigger>
-              <TabsTrigger value="api" className="text-xs">API</TabsTrigger>
-            </TabsList>
-            
-            <TabsContent value="tasks" className="flex-1 overflow-y-auto p-4 space-y-3">
-              <h3 className="text-sm font-semibold text-gray-400 mb-3">当前任务状态</h3>
-              {currentTasks.map((task) => (
-                <Card key={task.id} className="bg-slate-800 border-slate-700">
-                  <CardContent className="p-3">
-                    <div className="flex items-start justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        {getStatusIcon(task.status)}
-                        <span className="text-sm text-white">{task.name}</span>
-                      </div>
-                    </div>
-                    {task.progress > 0 && (
-                      <div>
-                        <div className="flex justify-between text-xs text-gray-400 mb-1">
-                          <span>{task.status === 'completed' ? '已完成' : task.status === 'running' ? '进行中' : '等待中'}</span>
-                          <span>{task.progress}%</span>
-                        </div>
-                        <Progress value={task.progress} className="h-1" />
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
-              
-              <div className="mt-4">
-                <h3 className="text-sm font-semibold text-gray-400 mb-3">执行结果文件</h3>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 p-2 bg-slate-800 rounded-lg hover:bg-slate-700 cursor-pointer">
-                    <FileCode className="w-4 h-4 text-blue-400" />
-                    <span className="text-sm text-white flex-1">api_docs.md</span>
-                    <span className="text-xs text-gray-500">2.3 KB</span>
-                  </div>
-                  <div className="flex items-center gap-2 p-2 bg-slate-800 rounded-lg hover:bg-slate-700 cursor-pointer">
-                    <FileCode className="w-4 h-4 text-green-400" />
-                    <span className="text-sm text-white flex-1">analysis.json</span>
-                    <span className="text-xs text-gray-500">15.7 KB</span>
-                  </div>
-                </div>
-              </div>
-            </TabsContent>
-            
-            <TabsContent value="logs" className="flex-1 overflow-y-auto p-4">
-              <h3 className="text-sm font-semibold text-gray-400 mb-3">执行日志</h3>
-              <div className="space-y-2">
-                {logs.map((log) => (
-                  <div key={log.id} className="flex items-start gap-2 p-2 bg-slate-800 rounded text-xs">
-                    {getLogIcon(log.type)}
-                    <div className="flex-1">
-                      <div className="text-white">{log.message}</div>
-                      <div className="text-gray-500 mt-1">
-                        {log.timestamp.toLocaleTimeString('zh-CN')}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </TabsContent>
-            
-            <TabsContent value="api" className="flex-1 overflow-y-auto p-4">
-              <h3 className="text-sm font-semibold text-gray-400 mb-3">API 调用历史</h3>
-              <div className="space-y-2">
-                {apiCalls.map((call) => (
-                  <Card key={call.id} className="bg-slate-800 border-slate-700">
-                    <CardContent className="p-3">
-                      <div className="flex items-center justify-between mb-1">
-                        <Badge variant="outline" className={`text-xs ${
-                          call.status === 200 ? 'border-green-500 text-green-400' : 'border-yellow-500 text-yellow-400'
-                        }`}>
-                          {call.method}
-                        </Badge>
-                        <Badge variant="outline" className="text-xs border-blue-500 text-blue-400">
-                          {call.status}
-                        </Badge>
-                      </div>
-                      <div className="text-sm text-white font-mono">{call.endpoint}</div>
-                      <div className="text-xs text-gray-500 mt-1">
-                        {call.timestamp.toLocaleTimeString('zh-CN')}
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
-          </Tabs>
-        </div>
+        {viewMode === 'chat' ? (
+          <>
+            <ChatArea
+              messages={currentMessages}
+              currentEmployee={currentEmployee}
+              onSendMessage={handleSendMessage}
+            />
+            <MonitorPanel
+              tasks={initialTasks.filter(t => t.employeeId === selectedEmployee)}
+              logs={initialLogs}
+              apiCalls={initialApiCalls}
+            />
+          </>
+        ) : (
+          <DashboardView
+            stats={dashboardStats}
+            activityData={weeklyActivityData}
+            employeePerformance={employeePerformanceData}
+            employees={employees}
+          />
+        )}
       </div>
     </div>
   )
+}
+
+function getAiResponse(employeeId: string, userMessage: string): string {
+  const lowerMsg = userMessage.toLowerCase()
+
+  const responseMap: Record<string, Record<string, string>> = {
+    devin: {
+      default: '我已经收到你的指令。正在分析需求并开始执行任务，我会实时更新进度...',
+      code: '好的，我正在为你编写代码。将采用最佳实践并确保代码质量，完成后会提交代码审查。',
+      debug: '让我来帮你排查这个问题。我会先查看错误日志，然后逐步定位根本原因。',
+      deploy: '收到部署请求。我将检查构建状态，运行测试套件，然后执行部署流程。',
+    },
+    analyst: {
+      default: '好的，我来帮你分析这些数据。我会先进行数据清洗，然后生成可视化报告...',
+      report: '我正在为你生成分析报告。报告将包含关键指标、趋势分析和可行的建议。',
+      data: '让我来处理这个数据集。我会进行统计分析并提取有价值的洞察信息。',
+    },
+    designer: {
+      default: '了解你的设计需求了！我将从用户体验角度出发，为你制作一套设计方案...',
+      ui: '我正在设计界面原型。将遵循设计系统规范，确保视觉一致性和可用性。',
+      prototype: '好的，我来制作交互原型。会包含完整的用户流程和动效设计。',
+    },
+    security: {
+      default: '收到安全检查请求。我将进行全面的安全审计，检查潜在的安全漏洞...',
+      scan: '正在启动安全扫描。将检查 OWASP Top 10 漏洞并生成详细报告。',
+      audit: '我会对你的系统进行深度安全审计，包括代码审查、配置检查和渗透测试。',
+    },
+    writer: {
+      default: '好的，我来帮你编写文档。将确保文档结构清晰、内容准确且易于理解...',
+      api: '我正在为你编写 API 文档。会包含接口说明、请求参数、响应示例和错误码。',
+      doc: '收到文档需求。我会按照技术写作最佳实践来组织和撰写内容。',
+    },
+    ops: {
+      default: '收到运维任务。我将检查系统状态并执行相应的运维操作...',
+      monitor: '正在检查系统监控指标。CPU、内存和网络状态将实时更新到仪表盘。',
+      deploy: '好的，我来配置部署流水线。将包含构建、测试和发布三个阶段。',
+    },
+  }
+
+  const employeeResponses = responseMap[employeeId] ?? responseMap.devin
+
+  for (const [keyword, response] of Object.entries(employeeResponses)) {
+    if (keyword !== 'default' && lowerMsg.includes(keyword)) {
+      return response
+    }
+  }
+
+  return employeeResponses.default
 }
 
 export default App
